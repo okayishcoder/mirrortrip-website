@@ -1,0 +1,13 @@
+{
+  "artwork": "Previous website artwork",
+  "files": [
+    {
+      "name": "mt.png",
+      "sha256": "6e2045639d75543df66580be500581919ccf20b2ffcdd5ebdca52ceba2129d80"
+    },
+    {
+      "name": "favicon.png",
+      "sha256": "df77fdfaf4dc7f2aad9bc7a3cff7c2fb81e086916b87179a10775cae61073ad3"
+    }
+  ]
+}

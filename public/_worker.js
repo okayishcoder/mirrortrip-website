@@ -124,7 +124,7 @@ function tripFallback(request, env, shareId) {
   const requestUrl = new URL(request.url);
   const shareDomain = normalizeDomain(env.SHARE_DOMAIN, request.url);
   const canonicalUrl = `${shareDomain}${requestUrl.pathname}`;
-  const previewImage = `${shareDomain}/assets/mt.png`;
+  const previewImage = `${shareDomain}/assets/mt.png?v=20261201`;
   const validShareId = SHARE_ID_PATTERN.test(shareId);
   const title = validShareId ? 'Open this trip in Mirror Trip' : 'Invalid Mirror Trip link';
   const description = validShareId
@@ -149,7 +149,7 @@ function tripFallback(request, env, shareId) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(title)} | Mirror Trip</title>
   <meta name="description" content="${escapeHtml(description)}">
-  <meta name="theme-color" content="#219EBC">
+  <meta name="theme-color" content="#0B746B">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mirror Trip">
   <meta property="og:title" content="${escapeHtml(title)}">
@@ -158,7 +158,8 @@ function tripFallback(request, env, shareId) {
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
-  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="icon" href="/assets/favicon.png?v=20261201" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261201" sizes="180x180">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
@@ -167,7 +168,7 @@ function tripFallback(request, env, shareId) {
 <body class="share-page">
   <main class="share-fallback">
     <section class="share-card" aria-labelledby="share-title">
-      <img src="/assets/mt.png" alt="" class="share-card__logo">
+      <img src="/assets/mt.png?v=20261201" alt="" class="share-card__logo">
       <p class="eyebrow">Mirror Trip</p>
       <h1 id="share-title">${escapeHtml(title)}</h1>
       <p class="share-card__lede">${escapeHtml(description)}</p>

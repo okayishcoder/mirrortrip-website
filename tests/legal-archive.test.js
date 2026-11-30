@@ -72,12 +72,21 @@ test('Terms and Privacy archives are independent and use dated HTML filenames', 
   }
 });
 
-test('current public legal documents match their active dated snapshots', async () => {
+test('current legal content matches active snapshots, allowing only the approved branding shell changes', async () => {
+  const normalizeBranding = html => html
+    .replace('name="theme-color" content="#0B746B"', 'name="theme-color" content="#219EBC"')
+    .replace('rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261201"', 'rel="apple-touch-icon" href="/assets/favicon.png"')
+    .replace(/(\/assets\/(?:mt|favicon)\.png)\?v=\d+/g, '$1');
   for (const [document, { publicFile, currentSnapshot }] of legalDocuments) {
+    const current = await readFile(publicFile, 'utf8');
+    const archived = await readFile(currentSnapshot, 'utf8');
+    const legalMain = html => html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
+    assert.ok(legalMain(current), `${document} has its complete legal body`);
+    assert.equal(legalMain(current), legalMain(archived), `${document} legal body must remain byte-for-byte unchanged`);
     assert.equal(
-      await readFile(publicFile, 'utf8'),
-      await readFile(currentSnapshot, 'utf8'),
-      `${document} public document must match its active archive snapshot`,
+      normalizeBranding(current),
+      normalizeBranding(archived),
+      `${document} may differ only in approved logo URLs, cache versions and theme metadata`,
     );
   }
 });

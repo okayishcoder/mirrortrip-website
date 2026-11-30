@@ -1,10 +1,16 @@
 ---
 status: current
 owner: legal-web
-last_verified: 2026-09-21
+last_verified: 2026-12-01
 ---
 
 # Legal publishing
+
+The Reflected Peaks update changes only public logo/cache URLs, the Apple
+touch-icon reference and theme metadata. Tests compare the complete legal main
+body byte-for-byte with its active dated snapshot; only those specific branding
+substitutions are allowed in the shell. Archived snapshots, legal text, version
+dates and consent requirements are unchanged by this branding update.
 
 Stable public legal documents are `public/terms.html` at `/terms` and `public/privacy.html` at `/privacy`. Historical snapshots are independent dated files under `legal-archive/` and are never deployed or linked publicly.
 

@@ -26,6 +26,7 @@ const requiredPublicFiles = [
   'script.js',
   'assets/mt.png',
   'assets/favicon.png',
+  'assets/apple-touch-icon.png',
 ];
 const repositoryOnlyPaths = [
   '.gitignore',
@@ -35,6 +36,7 @@ const repositoryOnlyPaths = [
   'tests',
   'debug.log',
   'legal-archive',
+  'assets-archive',
 ];
 
 async function readPage(filename) {
