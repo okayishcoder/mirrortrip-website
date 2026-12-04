@@ -1,10 +1,25 @@
 ---
 status: current
 owner: legal-web
-last_verified: 2026-12-01
+last_verified: 2026-12-04
 ---
 
 # Legal publishing
+
+## Prepared Privacy update — 4 December 2026
+
+The user approved correcting the public-creator disclosure before publishing.
+The prepared Privacy version is `2026-12-04`; its current public page and new
+dated snapshot disclose public creator usernames/profile photos and published
+itinerary content, while distinguishing private account details and documents.
+Existing archives are unchanged. Terms remains `2026-07-20`.
+
+This is a local preparation record, not a deployment confirmation. The user
+will merge/push the website and publish it through the existing hosting setup.
+Verify `/privacy` shows 4 December 2026 before activating
+`CURRENT_PRIVACY_VERSION=2026-12-04` in the API. Do not change the Terms version.
+
+## Branding and publication rules
 
 The Reflected Peaks update changes only public logo/cache URLs, the Apple
 touch-icon reference and theme metadata. Tests compare the complete legal main

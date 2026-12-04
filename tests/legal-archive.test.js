@@ -14,7 +14,7 @@ const legalDocuments = new Map([
   }],
   ['privacy', {
     publicFile: path.join(publicRoot, 'privacy.html'),
-    currentSnapshot: path.join(archiveRoot, 'privacy', '2026-09-21.html'),
+    currentSnapshot: path.join(archiveRoot, 'privacy', '2026-12-04.html'),
   }],
 ]);
 const archiveFilenamePattern = /^\d{4}-\d{2}-\d{2}\.html$/;
@@ -89,6 +89,13 @@ test('current legal content matches active snapshots, allowing only the approved
       `${document} may differ only in approved logo URLs, cache versions and theme metadata`,
     );
   }
+});
+
+test('Privacy discloses public creator identity while keeping account details and documents private', async () => {
+  const current = await readFile(legalDocuments.get('privacy').publicFile, 'utf8');
+  assert.match(current, /Your username and profile photo may be displayed with your published trips/);
+  assert.match(current, /does not make your email address, real name from your account profile, or private documents public/);
+  assert.doesNotMatch(current, /published trips do not display your email address, real name, username, or profile photo/);
 });
 
 test('public deployment contains no legal archive directory or references', async () => {
