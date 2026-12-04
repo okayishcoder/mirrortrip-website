@@ -1,15 +1,18 @@
 ---
 status: current
 owner: web-platform
-last_verified: 2026-12-01
+last_verified: 2026-12-04
 ---
 
 # Website branding — Reflected Peaks
 
 The user selected Reflected Peaks on 1 December 2026. Website headers,
 error/shared-trip fallbacks, favicon and social metadata use that same artwork.
-The canonical vector and deterministic generator are in the app's
-[adopted branding package](../../mirrortrip-app/docs/product-design/launch-branding-v02/README.md).
+The canonical vector and deterministic generator are in the separate
+`mirrortrip-app` repository at
+`docs/product-design/launch-branding-v02/README.md`. This is a cross-repository
+reference, not a local website link; the website checkout and its CI checks do
+not require the app repository beside it.
 
 | File | Purpose |
 | --- | --- |
