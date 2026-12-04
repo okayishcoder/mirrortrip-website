@@ -14,7 +14,7 @@ const legalDocuments = new Map([
   }],
   ['privacy', {
     publicFile: path.join(publicRoot, 'privacy.html'),
-    currentSnapshot: path.join(archiveRoot, 'privacy', '2026-09-21.html'),
+    currentSnapshot: path.join(archiveRoot, 'privacy', '2026-12-04.html'),
   }],
 ]);
 const archiveFilenamePattern = /^\d{4}-\d{2}-\d{2}\.html$/;
@@ -72,14 +72,30 @@ test('Terms and Privacy archives are independent and use dated HTML filenames', 
   }
 });
 
-test('current public legal documents match their active dated snapshots', async () => {
+test('current legal content matches active snapshots, allowing only the approved branding shell changes', async () => {
+  const normalizeBranding = html => html
+    .replace('name="theme-color" content="#0B746B"', 'name="theme-color" content="#219EBC"')
+    .replace('rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261201"', 'rel="apple-touch-icon" href="/assets/favicon.png"')
+    .replace(/(\/assets\/(?:mt|favicon)\.png)\?v=\d+/g, '$1');
   for (const [document, { publicFile, currentSnapshot }] of legalDocuments) {
+    const current = await readFile(publicFile, 'utf8');
+    const archived = await readFile(currentSnapshot, 'utf8');
+    const legalMain = html => html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
+    assert.ok(legalMain(current), `${document} has its complete legal body`);
+    assert.equal(legalMain(current), legalMain(archived), `${document} legal body must remain byte-for-byte unchanged`);
     assert.equal(
-      await readFile(publicFile, 'utf8'),
-      await readFile(currentSnapshot, 'utf8'),
-      `${document} public document must match its active archive snapshot`,
+      normalizeBranding(current),
+      normalizeBranding(archived),
+      `${document} may differ only in approved logo URLs, cache versions and theme metadata`,
     );
   }
+});
+
+test('Privacy discloses public creator identity while keeping account details and documents private', async () => {
+  const current = await readFile(legalDocuments.get('privacy').publicFile, 'utf8');
+  assert.match(current, /Your username and profile photo may be displayed with your published trips/);
+  assert.match(current, /does not make your email address, real name from your account profile, or private documents public/);
+  assert.doesNotMatch(current, /published trips do not display your email address, real name, username, or profile photo/);
 });
 
 test('public deployment contains no legal archive directory or references', async () => {
