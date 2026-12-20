@@ -2,9 +2,33 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 import { handleRequest } from '../public/_worker.js';
+
+test('invitation fallback is generic and private, and passes the token locally only on app handoff', async () => {
+  const token = 'Q'.repeat(43);
+  const response = await handleRequest(request(`/invite/${token}`, 'Twitterbot'), config);
+  const html = await response.text();
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.match(html, /reopen the original email link/u);
+  assert.equal(html.includes(token), false);
+  assert.equal(JSON.stringify([...response.headers]).includes(token), false);
+
+  const association = await handleRequest(request('/.well-known/apple-app-site-association'), config).then(result => result.json());
+  assert(association.applinks.details[0].components.some(component => component['/'] === '/invite/*'));
+  assert.equal((await handleRequest(request('/invite/too-short'), config)).status, 404);
+
+  const script = await readFile(path.join(publicRoot, 'invite-open.js'), 'utf8');
+  const button = { hidden: true };
+  runInNewContext(script, { window: { location: { pathname: `/invite/${token}` } }, document: { getElementById: () => button } });
+  assert.equal(button.href, `exp+mt-client://invite/${token}`);
+  assert.equal(button.hidden, false);
+});
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicRoot = path.join(root, 'public');
