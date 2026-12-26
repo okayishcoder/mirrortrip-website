@@ -226,6 +226,10 @@ test('guessed legal archive routes are not publicly accessible', async () => {
     '/legal-archive/privacy/2026-07-20.html',
     '/terms/2026-07-20',
     '/privacy/2026-07-20',
+    '/legal-archive/terms/2026-12-26.html',
+    '/legal-archive/privacy/2026-12-26.html',
+    '/terms/2026-12-26',
+    '/privacy/2026-12-26',
   ];
 
   for (const route of routes) {
