@@ -353,6 +353,76 @@ h3 {
   margin: 2rem 0 1.4rem;
 }
 
+.app-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin: 1.75rem 0 1rem;
+}
+
+.app-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.75rem;
+  min-width: 11rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid #727778;
+  border-radius: 0.65rem;
+  background: #0f1719;
+  color: #fff;
+}
+
+.app-download:hover {
+  background: #243235;
+  color: #fff;
+}
+
+.app-download img {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+
+.app-download__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.app-download__text small {
+  font-size: 0.72rem;
+  margin-bottom: 0.15rem;
+}
+
+.app-download__text strong {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.hero__help {
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+}
+
+.hero__help a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.download-panel {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.download-panel > p:last-of-type {
+  margin-bottom: 0;
+}
+
 .button {
   display: inline-flex;
   align-items: center;

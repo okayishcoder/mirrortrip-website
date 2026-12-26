@@ -12,4 +12,6 @@ A syntactically accepted `/t/{publicShareId}` request receives generic branded H
 
 The Worker does not validate exact API identifier length, trip existence, or availability and does not call the API. The native app performs authoritative exact-ID and trip resolution. This keeps crawler behavior predictable and avoids an edge/API dependency, at the cost of generic previews and a 200 fallback for some IDs the app will reject.
 
+Invitation links use `/invite/{token}` and the same verified App Link host. The fallback is generic and disables caching, indexing, and referrers. Its local script passes the token directly to the App scheme when the recipient chooses Open in Mirror Trip. Store links are visible when configured. After installation, recipients reopen their original email link. Only the App and authenticated API resolve the invitation and handle account switching.
+
 Changes must be tested against crawler, iOS, Android, malformed-ID, association-file, asset pass-through, and unknown-route cases.

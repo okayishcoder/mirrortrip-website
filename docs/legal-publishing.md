@@ -1,31 +1,39 @@
 ---
 status: current
 owner: legal-web
-last_verified: 2026-12-04
+last_verified: 2026-12-26
 ---
 
 # Legal publishing
 
-## Prepared Privacy update — 4 December 2026
+## Planned publication on 26 December 2026
 
-The user approved correcting the public-creator disclosure before publishing.
-The prepared Privacy version is `2026-12-04`; its current public page and new
-dated snapshot disclose public creator usernames/profile photos and published
-itinerary content, while distinguishing private account details and documents.
-Existing archives are unchanged. Terms remains `2026-07-20`.
+The approved Terms and Privacy changes cover shared trips, invitations,
+publication, profiles, document access, blocking, retention and account
+deletion. The Delete Account guide explains the 15-day grace period and
+what happens to owned trips and contributions. It has no separate API version.
 
-This is a local preparation record, not a deployment confirmation. The user
-will merge/push the website and publish it through the existing hosting setup.
-Verify `/privacy` shows 4 December 2026 before activating
-`CURRENT_PRIVACY_VERSION=2026-12-04` in the API. Do not change the Terms version.
+| Page | Previous snapshot | Prepared snapshot | API setting after live verification |
+| --- | --- | --- | --- |
+| `/terms` | `2026-07-20.html` | `2026-12-26.html` | `CURRENT_TERMS_VERSION=2026-12-26` |
+| `/privacy` | `2026-12-04.html` | `2026-12-26.html` | `CURRENT_PRIVACY_VERSION=2026-12-26` |
 
-## Branding and publication rules
+1. Check the intended publication date before merging. If publication moves,
+   update both displayed dates, prepare matching snapshots for the actual date
+   and update tests, this table and the planned API settings. Preserve all
+   previously committed snapshots.
+2. Pause signup, sign-in and consent writes and drain outstanding requests
+   before the production website deployment. A merge to the automatic
+   production branch starts this deployment.
+3. Verify the live content and dates on both stable URLs and check
+   `/delete-account`. Confirm dated archive paths return 404. Hold writes
+   if any page is stale.
+4. Activate the verified versions in the API, check the legal metadata and
+   complete the API release checks before reopening writes. Test signup and
+   returning-user acceptance on the currently distributed app. Repeat on the
+   new builds. Store availability is a separate release step.
 
-The Reflected Peaks update changes only public logo/cache URLs, the Apple
-touch-icon reference and theme metadata. Tests compare the complete legal main
-body byte-for-byte with its active dated snapshot; only those specific branding
-substitutions are allowed in the shell. Archived snapshots, legal text, version
-dates and consent requirements are unchanged by this branding update.
+## Publication rules
 
 Stable public legal documents are `public/terms.html` at `/terms` and `public/privacy.html` at `/privacy`. Historical snapshots are independent dated files under `legal-archive/` and are never deployed or linked publicly.
 

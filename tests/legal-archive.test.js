@@ -10,11 +10,13 @@ const archiveRoot = path.join(root, 'legal-archive');
 const legalDocuments = new Map([
   ['terms', {
     publicFile: path.join(publicRoot, 'terms.html'),
-    currentSnapshot: path.join(archiveRoot, 'terms', '2026-07-20.html'),
+    previousSnapshot: path.join(archiveRoot, 'terms', '2026-07-20.html'),
+    currentSnapshot: path.join(archiveRoot, 'terms', '2026-12-26.html'),
   }],
   ['privacy', {
     publicFile: path.join(publicRoot, 'privacy.html'),
-    currentSnapshot: path.join(archiveRoot, 'privacy', '2026-12-04.html'),
+    previousSnapshot: path.join(archiveRoot, 'privacy', '2026-12-04.html'),
+    currentSnapshot: path.join(archiveRoot, 'privacy', '2026-12-26.html'),
   }],
 ]);
 const archiveFilenamePattern = /^\d{4}-\d{2}-\d{2}\.html$/;
@@ -36,11 +38,12 @@ async function filesUnder(directory) {
   return files;
 }
 
-test('legal archive and initial snapshots exist outside public', async () => {
+test('legal archive preserves previous and current snapshots outside public', async () => {
   assert.equal(path.relative(publicRoot, archiveRoot), path.join('..', 'legal-archive'));
   await access(path.join(archiveRoot, 'README.md'));
-  await Promise.all([...legalDocuments.values()].flatMap(({ publicFile, currentSnapshot }) => [
+  await Promise.all([...legalDocuments.values()].flatMap(({ publicFile, previousSnapshot, currentSnapshot }) => [
     access(publicFile),
+    access(previousSnapshot),
     access(currentSnapshot),
   ]));
 });
@@ -72,22 +75,33 @@ test('Terms and Privacy archives are independent and use dated HTML filenames', 
   }
 });
 
-test('current legal content matches active snapshots, allowing only the approved branding shell changes', async () => {
-  const normalizeBranding = html => html
-    .replace('name="theme-color" content="#0B746B"', 'name="theme-color" content="#219EBC"')
-    .replace('rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261201"', 'rel="apple-touch-icon" href="/assets/favicon.png"')
-    .replace(/(\/assets\/(?:mt|favicon)\.png)\?v=\d+/g, '$1');
+test('each legal page matches its snapshot and displays the version date', async () => {
+  const formatDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
   for (const [document, { publicFile, currentSnapshot }] of legalDocuments) {
     const current = await readFile(publicFile, 'utf8');
     const archived = await readFile(currentSnapshot, 'utf8');
-    const legalMain = html => html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
-    assert.ok(legalMain(current), `${document} has its complete legal body`);
-    assert.equal(legalMain(current), legalMain(archived), `${document} legal body must remain byte-for-byte unchanged`);
-    assert.equal(
-      normalizeBranding(current),
-      normalizeBranding(archived),
-      `${document} may differ only in approved logo URLs, cache versions and theme metadata`,
-    );
+    assert.match(current, /<main\b[\s\S]*?<\/main>/);
+    assert.equal(current, archived, `${document} must match its dated snapshot`);
+    const version = path.basename(currentSnapshot, '.html');
+    const displayed = current.match(/Last updated:<\/strong> ([^<]+)<\/p>/)?.[1];
+    assert.equal(displayed, formatDate.format(new Date(version)), document);
+  }
+});
+
+test('collaboration disclosures distinguish member access, publication and deletion', async () => {
+  const [privacy, terms, deletion] = await Promise.all(
+    ['privacy', 'terms', 'delete-account'].map(page => readFile(path.join(publicRoot, `${page}.html`), 'utf8')),
+  );
+  assert.match(privacy, /Until you accept, the invitation gives you no access/);
+  assert.match(privacy, /view, add, rename and delete documents/);
+  assert.match(privacy, /entries from their latest join date onward/);
+  assert.match(terms, /publish or republish the trip without asking each collaborator/);
+  assert.match(terms, /Blocking does not erase saved contributions/);
+  assert.match(deletion, /Trips you own will be deleted for everyone/);
+  assert.match(deletion, /Edits, photos and documents you added to someone else’s trip can stay there/);
+  for (const page of [privacy, terms, deletion]) {
+    assert.match(page, /15-day grace period/);
+    assert.match(page, /database backups|database records may remain temporarily in backups/);
   }
 });
 

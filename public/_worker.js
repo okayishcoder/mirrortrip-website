@@ -1,4 +1,5 @@
 const SHARE_ID_PATTERN = /^[A-Za-z0-9_-]{6,128}$/;
+const INVITATION_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const CRAWLER_PATTERN =
   /bot|crawler|spider|facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|whatsapp|telegrambot|discordbot|pinterest|embedly|quora link preview/i;
 
@@ -83,6 +84,7 @@ function appleAssociation(env) {
               '/': '/t/*',
               comment: 'Mirror Trip public trip links',
             },
+            { '/': '/invite/*', comment: 'Mirror Trip invitations' },
           ],
         },
       ],
@@ -228,6 +230,35 @@ function tripFallback(request, env, shareId) {
   });
 }
 
+function invitationFallback(env, valid) {
+  const title = valid ? 'Mirror Trip invitation' : 'Invitation link unavailable';
+  const storeLinks = [
+    ['Download for iPhone', normalizeStoreUrl(env.IOS_APP_STORE_URL)],
+    ['Download for Android', normalizeStoreUrl(env.ANDROID_PLAY_STORE_URL)],
+  ].filter(([, url]) => url).map(([label, url]) =>
+    `<a href="${escapeHtml(url)}" rel="noreferrer">${label}</a>`).join(' ');
+  const body = valid
+    ? `<p>Open Mirror Trip and sign in to review the invitation.</p>
+       <p><a id="open-invitation" hidden>Open in Mirror Trip</a></p>
+       <p>If you need to install the app, download it and then reopen the original email link.</p>
+       <p>${storeLinks}</p><script defer src="/invite-open.js"></script>`
+    : '<p>Reopen the original invitation email to try again.</p>';
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>${title}</title><link rel="stylesheet" href="/styles.css"></head>
+<body><main class="container"><h1>${title}</h1>${body}</main></body></html>`, {
+    status: valid ? 200 : 404,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'private, no-store',
+      'Referrer-Policy': 'no-referrer',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+    },
+  });
+}
+
 export async function handleRequest(request, env) {
   const url = new URL(request.url);
 
@@ -237,6 +268,10 @@ export async function handleRequest(request, env) {
 
   if (url.pathname === '/.well-known/assetlinks.json') {
     return androidAssociation(env);
+  }
+
+  if (url.pathname === '/invite' || url.pathname.startsWith('/invite/')) {
+    return invitationFallback(env, INVITATION_TOKEN_PATTERN.test(url.pathname.slice('/invite/'.length)));
   }
 
   if (url.pathname === '/t' || url.pathname === '/t/') {
