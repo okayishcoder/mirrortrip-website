@@ -15,19 +15,80 @@ test('invitation fallback is generic and private, and passes the token locally o
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
   assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
-  assert.match(html, /reopen the original email link/u);
+  assert.match(html, /Plan a trip together/);
+  assert.match(html, /src="\/assets\/collaborative-planning.webp"/);
+  assert.match(response.headers.get('content-security-policy'), /img-src 'self'/);
+  assert.doesNotMatch(html, /https?:\/\/(?!apps\.apple\.com\/|play\.google\.com\/)|location\.replace|og:url/);
   assert.equal(html.includes(token), false);
   assert.equal(JSON.stringify([...response.headers]).includes(token), false);
 
   const association = await handleRequest(request('/.well-known/apple-app-site-association'), config).then(result => result.json());
   assert(association.applinks.details[0].components.some(component => component['/'] === '/invite/*'));
-  assert.equal((await handleRequest(request('/invite/too-short'), config)).status, 404);
+});
 
+test('invitation puts downloads and installation guidance before the optional app handoff', async () => {
+  const html = await handleRequest(request('/invite/' + 'Q'.repeat(43)), config).then(r => r.text());
+  const instructions = html.indexOf('After installing');
+  for (const store of ['ios', 'android']) {
+    const badge = html.indexOf(`data-store="${store}"`);
+    assert.ok(badge > 0 && badge < instructions, `${store} download comes first`);
+  }
+  const handoff = html.indexOf('id="invitation-handoff" hidden');
+  assert.ok(handoff > instructions);
+  assert.match(html.slice(instructions, handoff), /reopen the invitation link/);
+  assert.match(html.slice(handoff), /Already have Mirror Trip\?/);
+  assert.match(html.slice(handoff), /id="open-invitation" class="button button--secondary"/);
+  assert.doesNotMatch(html, /Don’t have Mirror Trip yet/);
+});
+
+test('malformed invitations show branded help without an app action or downloads', async () => {
+  for (const pathname of ['/invite', '/invite/', '/invite/too-short', '/invite/' + 'X'.repeat(44)]) {
+    const response = await handleRequest(request(pathname), config);
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    const html = await response.text();
+    assert.match(html, /Invitation link unavailable/);
+    assert.match(html, /class="brand"/);
+    assert.match(html, /href="\/support"/);
+    assert.doesNotMatch(html, /invite-open\.js|open-invitation|app-download|too-short/);
+  }
+});
+
+test('invitation downloads include only configured HTTPS store links even without scripting', async () => {
+  const page = (settings) => handleRequest(request('/invite/' + 'X'.repeat(43)), settings).then(r => r.text());
+  const html = await page(config);
+  assert.ok(html.includes(config.IOS_APP_STORE_URL));
+  assert.ok(html.includes(config.ANDROID_PLAY_STORE_URL));
+  const partial = await page({ ...config, IOS_APP_STORE_URL: 'javascript:alert(1)' });
+  assert.doesNotMatch(partial, /javascript:|apps\.apple\.com/);
+  assert.ok(partial.includes(config.ANDROID_PLAY_STORE_URL));
+});
+
+test('invitation handoff and store selection follow the device, including desktop-mode iPads', async () => {
+  const token = 'Q'.repeat(43);
   const script = await readFile(path.join(publicRoot, 'invite-open.js'), 'utf8');
-  const button = { hidden: true };
-  runInNewContext(script, { window: { location: { pathname: `/invite/${token}` } }, document: { getElementById: () => button } });
-  assert.equal(button.href, `exp+mt-client://invite/${token}`);
-  assert.equal(button.hidden, false);
+  for (const [navigator, expected] of [
+    [{ userAgent: 'Linux Android 15' }, 'android'],
+    [{ userAgent: 'Mozilla', userAgentData: { platform: 'Android' } }, 'android'],
+    [{ userAgent: 'iPhone' }, 'ios'],
+    [{ userAgent: 'iPad' }, 'ios'],
+    [{ userAgent: 'Macintosh', platform: 'MacIntel', userAgentData: { platform: 'macOS' }, maxTouchPoints: 5 }, 'ios'],
+    [{ userAgent: 'Macintosh', platform: 'MacIntel', maxTouchPoints: 0 }, null],
+    [{ userAgent: 'Windows NT 10.0' }, null],
+    [{ userAgent: '' }, null],
+  ]) {
+    const button = {};
+    const handoff = { hidden: true };
+    const stores = ['ios', 'android'].map(store => ({ dataset: { store }, hidden: false }));
+    const document = {
+      getElementById: id => ({ 'open-invitation': button, 'invitation-handoff': handoff })[id],
+      querySelectorAll: selector => selector === '[data-store]' ? stores : [],
+    };
+    runInNewContext(script, { navigator, document, window: { location: { pathname: `/invite/${token}` } } });
+    assert.deepEqual(stores.filter(s => !s.hidden).map(s => s.dataset.store), expected ? [expected] : ['ios', 'android']);
+    assert.equal(button.href, expected ? `exp+mt-client://invite/${token}` : undefined);
+    assert.equal(handoff.hidden, !expected);
+  }
 });
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

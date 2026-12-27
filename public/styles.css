@@ -454,6 +454,126 @@ h3 {
   color: var(--text);
 }
 
+.invitation-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.invitation-page .site-header {
+  position: static;
+  background: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.invitation-page .brand__mark {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.invitation-card {
+  flex: 1;
+  background: var(--surface);
+}
+
+.invitation-art {
+  width: 100%;
+  height: min(68vw, 21rem);
+  object-fit: cover;
+  object-position: 50% 43%;
+}
+
+.invitation-content {
+  position: relative;
+  margin-top: -1.25rem;
+  padding: 1.75rem clamp(1.25rem, 6.7vw, 3rem) 2rem;
+  background: var(--surface);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.invitation-content h1 {
+  font-family: Lora, Georgia, serif;
+  font-size: clamp(1.75rem, 8.25vw, 2.5rem);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.invitation-content p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.invitation-content .button {
+  margin-top: 1.25rem;
+  width: 100%;
+  gap: 0.75rem;
+}
+
+/* Keep the platform-specific download hidden despite the shared badge display style. */
+.invitation-content [hidden] {
+  display: none;
+}
+
+.invitation-downloads .app-downloads {
+  margin: 1.25rem 0 0.875rem;
+}
+
+.invitation-downloads .app-download {
+  flex: 1 1 11rem;
+  min-width: 0;
+  justify-content: center;
+}
+
+.invitation-downloads p {
+  font-size: 0.875rem;
+  text-wrap: balance;
+}
+
+#invitation-handoff {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+#invitation-handoff .button {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  color: var(--primary-strong);
+  border-color: currentColor;
+}
+
+@media (min-width: 761px) {
+  .invitation-card {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    width: min(60rem, calc(100% - 4rem));
+    margin: auto;
+    flex: none;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .invitation-art {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .invitation-content {
+    align-self: center;
+    margin: 0;
+    padding: clamp(2rem, 4vw, 3rem);
+  }
+}
+
 .hero__trust-list {
   display: flex;
   flex-wrap: wrap;

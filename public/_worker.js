@@ -230,23 +230,70 @@ function tripFallback(request, env, shareId) {
   });
 }
 
+function invitationDownload(store, destination, icon, tagline, name) {
+  const url = normalizeStoreUrl(destination);
+  if (!url) return `<span data-store="${store}">Search for Mirror Trip on ${name}.</span>`;
+
+  return `<a class="app-download" data-store="${store}" href="${escapeHtml(url)}" rel="noopener noreferrer"
+             aria-label="Download Mirror Trip on ${name}">
+    <img src="${icon}" alt="" width="32" height="32">
+    <span class="app-download__text"><small>${tagline}</small><strong>${name}</strong></span>
+  </a>`;
+}
+
 function invitationFallback(env, valid) {
   const title = valid ? 'Mirror Trip invitation' : 'Invitation link unavailable';
-  const storeLinks = [
-    ['Download for iPhone', normalizeStoreUrl(env.IOS_APP_STORE_URL)],
-    ['Download for Android', normalizeStoreUrl(env.ANDROID_PLAY_STORE_URL)],
-  ].filter(([, url]) => url).map(([label, url]) =>
-    `<a href="${escapeHtml(url)}" rel="noreferrer">${label}</a>`).join(' ');
-  const body = valid
-    ? `<p>Open Mirror Trip and sign in to review the invitation.</p>
-       <p><a id="open-invitation" hidden>Open in Mirror Trip</a></p>
-       <p>If you need to install the app, download it and then reopen the original email link.</p>
-       <p>${storeLinks}</p><script defer src="/invite-open.js"></script>`
-    : '<p>Reopen the original invitation email to try again.</p>';
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>${title}</title><link rel="stylesheet" href="/styles.css"></head>
-<body><main class="container"><h1>${title}</h1>${body}</main></body></html>`, {
+  const content = valid ? `
+      <h1>Plan a trip together</h1>
+      <p>You’ve been invited to collaborate on a trip.</p>
+      <section class="invitation-downloads" aria-label="Get Mirror Trip">
+        <div class="app-downloads">
+          ${invitationDownload('ios', env.IOS_APP_STORE_URL, '/assets/apple.svg', 'Download on the', 'App Store')}
+          ${invitationDownload('android', env.ANDROID_PLAY_STORE_URL, '/assets/google-play.svg', 'GET IT ON', 'Google Play')}
+        </div>
+        <p>After installing, reopen the invitation link from your phone’s email app.</p>
+      </section>
+      <div id="invitation-handoff" hidden>
+        <strong>Already have Mirror Trip?</strong>
+        <a id="open-invitation" class="button button--secondary">
+          Open in Mirror Trip
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
+               stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+      <script defer src="/invite-open.js?v=20261227"></script>` : `
+      <h1>Invitation link unavailable</h1>
+      <p>Try opening the original link in your invitation email. If it still doesn’t work, ask the trip owner for a new invitation.</p>
+      <a class="button button--secondary" href="/">Visit Mirror Trip</a>`;
+
+  return new Response(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B746B">
+  <title>${title}</title>
+  <link rel="icon" href="/assets/favicon.png?v=20261201" type="image/png">
+  <link rel="stylesheet" href="/styles.css?v=20261227">
+</head>
+<body class="invitation-page">
+  <header class="site-header">
+    <div class="shell site-header__inner">
+      <a class="brand" href="/" aria-label="Mirror Trip home">
+        <img class="brand__mark" src="/assets/mt.png?v=20261201" alt="">
+        <span class="brand__text">Mirror Trip</span>
+      </a>
+      <a href="/support">Help <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="invitation-card">
+    <img class="invitation-art" src="/assets/collaborative-planning.webp" alt="" width="1145" height="1374">
+    <div class="invitation-content">${content}
+    </div>
+  </main>
+</body>
+</html>`, {
     status: valid ? 200 : 404,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -254,7 +301,7 @@ function invitationFallback(env, valid) {
       'Referrer-Policy': 'no-referrer',
       'X-Robots-Tag': 'noindex, nofollow',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
     },
   });
 }

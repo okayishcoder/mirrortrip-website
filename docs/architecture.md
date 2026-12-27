@@ -1,7 +1,7 @@
 ---
 status: current
 owner: web-platform
-last_verified: 2026-12-26
+last_verified: 2026-12-27
 ---
 
 # Website architecture
@@ -13,6 +13,10 @@ Canonical pages are `/`, `/terms`, `/privacy`, `/support`, and `/delete-account`
 `public/_worker.js` runs in Pages advanced mode. It serves Apple and Android association files and handles the `/t` share and `/invite` invitation fallback routes. It delegates static pages, including the unversioned Delete Account guide, to the Pages `ASSETS` binding. See [public sharing](public-sharing.md) and [legal publishing](legal-publishing.md) for release checks.
 
 Only `public/` may be deployed. Tests, scripts, `.dev.vars`, logs, package metadata, documentation, and `legal-archive/` are repository-only. Moving or broadening the output directory is a security-sensitive deployment change.
+
+## Invitation page
+
+The Worker renders a generic invitation with the website header, local store icons and the collaboration illustration in `public/assets/collaborative-planning.webp`. The page uses system font fallbacks and permits only same-origin styles, scripts and images. Its layout stacks on phones and places the illustration beside the instructions on wider screens. The store download comes first, followed by instructions to reopen the email. On mobile, a separate outlined button opens an existing installation. [Public sharing](public-sharing.md) describes platform selection and the separate invitation and public trip flows.
 
 ## Homepage app downloads
 
