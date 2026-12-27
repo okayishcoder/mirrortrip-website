@@ -48,6 +48,22 @@ function attributeValues(html, attribute) {
   return [...html.matchAll(expression)].map((match) => match[1]);
 }
 
+test('account deletion can start by email without an installation or sign-in', async () => {
+  const guide = await readPage('delete-account.html');
+  const support = await readPage('support.html');
+  for (const html of [guide, support]) {
+    const link = attributeValues(html, 'href').find(value => value.startsWith('mailto:support@mirrortrips.com?'));
+    assert.ok(link);
+    assert.equal(new URL(link).searchParams.get('subject'), 'Mirror Trip account deletion request');
+    assert.match(html, /within 24 hours/);
+  }
+  assert.match(guide, /without reinstalling the app/);
+  assert.match(guide, /verified address on your account/);
+  assert.match(guide, /When deletion is scheduled[\s\S]*15-day grace period/);
+  assert.match(guide, /Profile → Settings → Delete account/);
+  assert.match(support, /href="\/delete-account"/);
+});
+
 test('all required deployment files exist inside public', async () => {
   await Promise.all(
     requiredPublicFiles.map((filename) => access(path.join(publicRoot, filename))),

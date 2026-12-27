@@ -14,6 +14,10 @@ Canonical pages are `/`, `/terms`, `/privacy`, `/support`, and `/delete-account`
 
 Only `public/` may be deployed. Tests, scripts, `.dev.vars`, logs, package metadata, documentation, and `legal-archive/` are repository-only. Moving or broadening the output directory is a security-sensitive deployment change.
 
+## Account deletion
+
+The homepage and Support link to the public guide at `/delete-account`. Its email link opens a draft with only the subject filled in. The visible support address also works with webmail. No sign-in, installation, JavaScript or public deletion endpoint is needed. Support sends a separate confirmation to the verified account address and checks the reply within the 24-hour window before scheduling deletion. The 15-day grace period starts at scheduling. Keep these instructions aligned with the in-app option and the support runbook. The existing Terms and Privacy pages link to the guide.
+
 ## Invitation page
 
 The Worker renders a generic invitation with the website header, local store icons and the collaboration illustration in `public/assets/collaborative-planning.webp`. The page uses system font fallbacks and permits only same-origin styles, scripts and images. Its layout stacks on phones and places the illustration beside the instructions on wider screens. The store download comes first, followed by instructions to reopen the email. On mobile, a separate outlined button opens an existing installation. [Public sharing](public-sharing.md) describes platform selection and the separate invitation and public trip flows.

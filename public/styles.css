@@ -783,6 +783,10 @@ h3 {
   font-family: "Inter", sans-serif;
 }
 
+.deletion-layout a {
+  overflow-wrap: anywhere;
+}
+
 .timeline {
   margin: 1.25rem 0 0;
   padding: 0;
